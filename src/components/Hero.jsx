@@ -1,5 +1,17 @@
+import { useState } from "react";
+import PourAnimation, { flavors } from "./PourAnimation";
 
 export default function Hero({ onExploreMenu }) {
+  const [flavorIndex, setFlavorIndex] = useState(0);
+  const [playId, setPlayId] = useState(0);
+
+  const flavor = flavors[flavorIndex];
+
+  const chooseFlavor = (index) => {
+    setFlavorIndex(index);
+    setPlayId((id) => id + 1); // replay the pour
+  };
+
   return (
     <section id="home" className="relative overflow-hidden">
 
@@ -55,19 +67,41 @@ export default function Hero({ onExploreMenu }) {
 
         <div className="hero-photo-wrap">
 
-          <img
-            src="https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=1400&q=90"
-            alt="Fresh fruit juices and smoothies"
-            className="hero-photo"
-          />
+          <PourAnimation key={`${flavor.id}-${playId}`} flavor={flavor} />
+
+          {/* Flavour picker */}
+          <div className="pour-pills">
+            {flavors.map((item, index) => (
+              <button
+                key={item.id}
+                onClick={() => chooseFlavor(index)}
+                aria-pressed={index === flavorIndex}
+                className="pour-pill"
+                style={
+                  index === flavorIndex
+                    ? { background: item.juice, color: "#fff", borderColor: item.juice }
+                    : undefined
+                }
+              >
+                {item.pill}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => setPlayId((id) => id + 1)}
+            className="pour-replay"
+          >
+            ↻ Replay
+          </button>
 
           <div className="hero-photo-label">
             <span className="text-xs font-semibold uppercase tracking-widest text-white/75">
-              Made fresh
+              Fresh pour · ₹{flavor.price}
             </span>
 
             <span className="mt-1 block text-xl font-bold text-white">
-              Every single day.
+              {flavor.name}
             </span>
           </div>
 

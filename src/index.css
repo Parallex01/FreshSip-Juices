@@ -590,3 +590,230 @@ footer button:hover {
     transform: none;
   }
 }
+/* ==========================================
+   HERO JUICE POUR ANIMATION
+========================================== */
+
+.pour-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pour-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 85%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 70%), transparent 65%);
+}
+
+.pour-float-fruit {
+  position: absolute;
+  opacity: 0.9;
+}
+
+.pour-svg {
+  position: relative;
+  height: 92%;
+  width: auto;
+  max-width: 90%;
+  overflow: visible;
+}
+
+.pour-juice { fill: var(--juice); }
+.pour-light { fill: var(--juice-light); }
+.pour-stroke { stroke: var(--juice); fill: none; }
+
+/* Glass appears, then floats gently once everything has settled */
+.pour-fadein { animation: pourFade 600ms ease 100ms both; }
+
+.pour-float {
+  animation: pourFloat 5s ease-in-out 5.5s infinite;
+}
+
+@keyframes pourFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pourFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Juice rising in the glass */
+.pour-liquid {
+  animation: pourFill 2.8s cubic-bezier(0.35, 0.55, 0.3, 1) 0.9s both;
+}
+
+@keyframes pourFill {
+  from { transform: translateY(240px); }
+  to { transform: translateY(0); }
+}
+
+/* Moving juice surface */
+.pour-wave-front { animation: pourWave 2.4s linear infinite; }
+.pour-wave-back { animation: pourWave 3.8s linear infinite reverse; }
+
+@keyframes pourWave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100px); }
+}
+
+/* Pour stream: draws in, holds, then retracts from the top */
+.pour-stream {
+  stroke-dasharray: 100 100;
+  animation: pourStream 3.5s linear 0.5s both;
+}
+
+@keyframes pourStream {
+  0% { stroke-dashoffset: 100; }
+  14% { stroke-dashoffset: 0; }
+  86% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+
+/* Light streaks running down the stream */
+.pour-flow {
+  stroke-dasharray: 8 14;
+  animation:
+    pourFlow 300ms linear infinite,
+    pourFlowVisible 3.5s linear 0.5s both;
+}
+
+@keyframes pourFlow {
+  to { stroke-dashoffset: -22; }
+}
+
+@keyframes pourFlowVisible {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Bubbles rising through the juice */
+.pour-bubble {
+  opacity: 0;
+  animation: pourBubble 3s ease-in infinite;
+  animation-delay: var(--bd);
+}
+
+@keyframes pourBubble {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--bx), -190px); }
+}
+
+/* Splash droplets when the pour stops */
+.pour-drop {
+  opacity: 0;
+  animation: pourDrop 900ms both;
+}
+
+@keyframes pourDrop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1);
+  }
+
+  10% { opacity: 1; }
+
+  45% {
+    transform: translate(calc(var(--dx) * 0.55), var(--dy));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 0);
+  }
+}
+
+/* Fruit slice drops onto the rim and bounces */
+.pour-slice {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pourSlice 900ms cubic-bezier(0.3, 0, 0.4, 1) 4.2s both;
+}
+
+@keyframes pourSlice {
+  0% { opacity: 0; transform: translate(-40px, -230px) rotate(-120deg); }
+  8% { opacity: 1; }
+  60% { transform: translate(0, 6px) rotate(8deg); }
+  80% { transform: translate(0, -7px) rotate(-3deg); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Straw slides in last */
+.pour-straw {
+  animation: pourStraw 700ms cubic-bezier(0.2, 0.8, 0.3, 1) 4.8s both;
+}
+
+@keyframes pourStraw {
+  from { opacity: 0; transform: translateY(-90px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pour-dew {
+  animation: pourFade 1.2s ease 4.8s both;
+}
+
+/* Controls */
+.pour-pills {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+}
+
+.pour-pill,
+.pour-replay {
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 80%);
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2b2a26;
+  backdrop-filter: blur(6px);
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.pour-pill:hover,
+.pour-replay:hover {
+  background: white;
+}
+
+.pour-pill:active,
+.pour-replay:active {
+  transform: scale(0.95);
+}
+
+.pour-replay {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pour-float,
+  .pour-wave-front,
+  .pour-wave-back,
+  .pour-flow,
+  .pour-bubble {
+    animation: none;
+  }
+}

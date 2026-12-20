@@ -1,9 +1,9 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
+import MenuPage from "./components/MenuPage";
 import Combos from "./components/Combos";
 import About from "./components/About";
 import Contact from "./components/Contact";
@@ -15,31 +15,47 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [cartItems, setCartItems] = useState([]);
 
+  // Always start a new page at the top.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [page]);
+
+  // Go to a page ("home", "menu", "cart") or to a section on the home page
+  // ("combos", "about", "contact").
+  const navigate = (target) => {
+    if (target === "menu" || target === "cart") {
+      setPage(target);
+      return;
+    }
+
+    setPage("home");
+
+    // Wait for the home page to render, then scroll to the section.
+    setTimeout(() => {
+      if (target === "home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document
+          .getElementById(target)
+          ?.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 80);
+  };
+
   // Add a product or combo to the cart.
   const addToCart = (item) => {
     setCartItems((items) => {
-      const existing = items.find(
-        (cartItem) => cartItem.id === item.id
-      );
+      const existing = items.find((cartItem) => cartItem.id === item.id);
 
       if (existing) {
         return items.map((cartItem) =>
           cartItem.id === item.id
-            ? {
-                ...cartItem,
-                quantity: cartItem.quantity + 1,
-              }
+            ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         );
       }
 
-      return [
-        ...items,
-        {
-          ...item,
-          quantity: 1,
-        },
-      ];
+      return [...items, { ...item, quantity: 1 }];
     });
   };
 
@@ -49,10 +65,7 @@ export default function App() {
       items
         .map((item) =>
           item.id === id
-            ? {
-                ...item,
-                quantity: item.quantity + change,
-              }
+            ? { ...item, quantity: item.quantity + change }
             : item
         )
         .filter((item) => item.quantity > 0)
@@ -61,9 +74,7 @@ export default function App() {
 
   // Remove an item.
   const removeItem = (id) => {
-    setCartItems((items) =>
-      items.filter((item) => item.id !== id)
-    );
+    setCartItems((items) => items.filter((item) => item.id !== id));
   };
 
   // Total number of units in cart.
@@ -74,36 +85,33 @@ export default function App() {
 
   return (
     <>
-      <Navbar
-        cartCount={cartCount}
-        onCartClick={() => setPage("cart")}
-        onHomeClick={() => setPage("home")}
-        onMenuClick={() => setPage("menu")}
-      />
+      <Navbar cartCount={cartCount} onNavigate={navigate} />
 
       {page === "cart" ? (
-        <Cart
-          cart={cartItems}
-          onUpdateQuantity={updateQuantity}
-          onRemove={removeItem}
-          onContinueShopping={() => setPage("menu")}
-        />
+        <>
+          <Cart
+            cart={cartItems}
+            onUpdateQuantity={updateQuantity}
+            onRemove={removeItem}
+            onContinueShopping={() => navigate("menu")}
+          />
+          <Footer setPage={navigate} />
+        </>
       ) : page === "menu" ? (
         <>
-          <main>
-            <Menu onAdd={addToCart} />
-          </main>
-          <Footer />
+          <MenuPage onAdd={addToCart} />
+          <Footer setPage={navigate} />
         </>
       ) : (
         <>
           <main>
-            <Hero
-              onExploreMenu={() => setPage("menu")}
-            />
+            <Hero onExploreMenu={() => navigate("menu")} />
 
             <Reveal>
-              <Menu onAdd={addToCart} />
+              <Menu
+                onAdd={addToCart}
+                onViewAll={() => navigate("menu")}
+              />
             </Reveal>
 
             <Reveal>
@@ -119,7 +127,7 @@ export default function App() {
             </Reveal>
           </main>
 
-          <Footer />
+          <Footer setPage={navigate} />
         </>
       )}
     </>
